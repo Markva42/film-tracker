@@ -100,8 +100,11 @@ export function Sidebar({ side, toggle, view, go, tools, gear, children }) {
         </div>
         </>}
       </div>
-      <button className="burger-btn" aria-label="Меню" onClick={toggle}>
-        ☰
+      <button className="burger-btn" aria-label="Открыть меню" title="Открыть меню" aria-expanded={side} onClick={toggle}>
+        <img src={document.querySelector('link[rel=icon]').href} alt="" />
+        <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+          <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
     </>
   )

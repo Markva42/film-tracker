@@ -129,3 +129,9 @@
 #inputModal,#confirmModal{z-index:10002}
 @media(max-width:768px){.search-toggle-btn{right:10px}}
 @media(max-width:360px){.preferences .global-modal{padding:10px}.preferences .sidebar-header{padding:10px;gap:6px}}
+.burger-btn{padding:0;touch-action:manipulation}
+.burger-btn img{width:88%;height:88%;pointer-events:none}
+.burger-btn svg{position:absolute;bottom:-3px;right:-5px;background:#343434;color:white;border:1px solid #ffffff66;border-radius:50%;transition:transform .18s;pointer-events:none}
+.burger-btn:is(:hover,:focus-visible){border-color:var(--btn-action);box-shadow:0 0 0 3px #ffffff14}
+.burger-btn:is(:hover,:focus-visible) svg{transform:translateX(2px);background:var(--btn-action)}
+.burger-btn:active{transform:scale(.92)}
