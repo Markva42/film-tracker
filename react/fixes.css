@@ -351,3 +351,43 @@ summary {
     flex-wrap: wrap;
   }
 }
+.tmdb-key-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.global-modal .tmdb-key-row input[type='password'] {
+  min-width: 0;
+  margin: 0;
+}
+.tmdb-help {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  flex: none;
+  cursor: pointer;
+  color: #eee;
+  font-weight: bold;
+  background: var(--btn-bg);
+  border: 1px solid var(--input-border);
+}
+.tmdb-help:hover,
+.tmdb-help[aria-expanded='true'] {
+  background: var(--btn-action);
+}
+#tmdb-info {
+  margin-top: 8px;
+  padding: 12px;
+  color: #ddd;
+  font-size: 14px;
+  line-height: 1.45;
+  background: var(--input-bg);
+  border-radius: 8px;
+}
+#tmdb-info a {
+  color: #a4d6ff;
+}
+#tmdb-info p {
+  margin: 9px 0;
+}

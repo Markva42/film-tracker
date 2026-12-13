@@ -15,6 +15,7 @@ export function Settings({
   busy,
 }) {
   const [t, set] = useState(theme)
+  const [help, setHelp] = useState(false)
   const [key, change] = useState(() => {
     try {
       return localStorage.tmdbKey || ''
@@ -193,14 +194,43 @@ export function Settings({
       </div>
       <details>
         <summary>TMDB</summary>
-        <input
-          type="password"
-          autoComplete="off"
-          aria-label="Ключ TMDB"
-          value={key}
-          placeholder="Свой ключ TMDB"
-          onChange={(e) => change(e.target.value.trim())}
-        />
+        <div className="tmdb-key-row">
+          <input
+            type="password"
+            autoComplete="off"
+            aria-label="Ключ TMDB"
+            value={key}
+            placeholder="Свой ключ TMDB"
+            onChange={(e) => change(e.target.value.trim())}
+          />
+          <button
+            type="button"
+            className="tmdb-help"
+            aria-label="Зачем нужен ключ TMDB?"
+            aria-controls="tmdb-info"
+            aria-expanded={help}
+            onClick={() => setHelp(!help)}
+          >
+            ?
+          </button>
+        </div>
+        <div id="tmdb-info" hidden={!help}>
+          Ключ нужен для поиска постеров, загрузки рейтингов, сезонов и серий, а также для разделов
+          «Топ 20» и «Новинки».
+          <p>Без ключа можно вести коллекцию, отмечать просмотренное и ставить звёзды.</p>
+          <a
+            href="https://www.themoviedb.org/settings/api"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Открыть настройки API на TMDB ↗
+          </a>
+          <p>
+            Войдите в аккаунт и при необходимости запросите доступ. Скопируйте короткий API Key
+            (v3), вставьте его в поле выше и нажмите «Применить».
+          </p>
+          Ключ хранится в этом браузере и не попадает в резервную копию.
+        </div>
       </details>
       <button className="save-btn" onClick={() => apply(t, key)}>
         Применить
