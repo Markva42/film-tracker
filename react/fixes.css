@@ -260,3 +260,94 @@ summary {
     width: 32px;
   }
 }
+.star-picker {
+  margin-top: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  background: var(--btn-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--input-border);
+  border-radius: 12px;
+  animation: slideDown 0.22s ease;
+  container-type: inline-size;
+}
+.rating-caption,
+.star-line,
+.rating-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rating-caption {
+  font-size: 13px;
+  color: #ddd;
+  padding: 0 3px;
+}
+.rating-caption strong {
+  color: #ffcf50;
+  font-variant-numeric: tabular-nums;
+}
+.star-line button,
+.edit-score {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+.star-line button {
+  color: #888;
+  flex: 1;
+  min-width: 0;
+  font:
+    22px/44px Arial,
+    sans-serif;
+  font-size: clamp(14px, 8.5cqw, 25px);
+  transition: color 0.12s;
+  touch-action: manipulation;
+}
+.star-line .gold {
+  color: #ffcf50;
+  text-shadow: 0 0 8px #ffd04e38;
+}
+.rating-actions {
+  gap: 8px;
+}
+.rating-actions button {
+  border: none;
+  border-radius: 7px;
+  padding: 9px 8px;
+  cursor: pointer;
+  background: var(--btn-hover);
+  color: white;
+  font-weight: 600;
+}
+.rating-actions .rate-confirm {
+  flex: 1;
+  background: var(--btn-action);
+}
+.rating-actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.edit-score {
+  padding: 3px 8px;
+  font-weight: bold;
+}
+.edit-score:hover {
+  background: #0003;
+  border-radius: 6px;
+}
+@container (max-width:225px) {
+  .star-line {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .star-line button {
+    font-size: 22px;
+    line-height: 34px;
+  }
+  .rating-actions {
+    flex-wrap: wrap;
+  }
+}

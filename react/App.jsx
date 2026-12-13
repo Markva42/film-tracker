@@ -160,15 +160,13 @@ function App() {
       .then((r) => {
         if (live)
           list(
-            r.results
-              .slice(0, 20)
-              .map((m) => ({
-                id: m.id,
-                title: m.title || m.name,
-                date: m.release_date || '',
-                score: m.vote_average || 0,
-                ...poster(m),
-              })),
+            r.results.slice(0, 20).map((m) => ({
+              id: m.id,
+              title: m.title || m.name,
+              date: m.release_date || '',
+              score: m.vote_average || 0,
+              ...poster(m),
+            })),
           )
       })
       .catch((e) => {
@@ -232,10 +230,13 @@ function App() {
       )
     })
   }
+  const [recent, setRecent] = useState([])
+  useEffect(() => setRecent([]), [view, cat.id, data.sortMode, data.hideWatched])
   function mark(i) {
-    patch(i, { watched: !i.watched, watching: false })
+    if (!i.watched) setRecent((ids) => [...ids, i.id])
+    patch(i, { watched: !i.watched, watching: false, needsRating: !i.watched })
     say(i.watched ? 'Отметка снята' : 'Просмотрено', '✅', () =>
-      patch(i, { watched: i.watched, watching: i.watching }),
+      patch(i, { watched: i.watched, watching: i.watching, needsRating: i.needsRating }),
     )
   }
   function add(titles, extra = {}) {
@@ -331,9 +332,11 @@ function App() {
       ? feed
       : []
     : (view ? cats : [cat]).flatMap((c) => c.items.map((i) => ({ ...i, owner: c.id })))
-  if (view === 1) rows = rows.filter((i) => i.watching && !i.watched)
+  const awaiting = (i) => i.watched && i.needsRating && recent.includes(i.id)
+  if (view === 1) rows = rows.filter((i) => (i.watching && !i.watched) || awaiting(i))
   if (!view) {
-    if (data.hideWatched || sort.endsWith('-unwatched')) rows = rows.filter((i) => !i.watched)
+    if (data.hideWatched || sort.endsWith('-unwatched'))
+      rows = rows.filter((i) => !i.watched || awaiting(i))
     if (sort.endsWith('-watched')) rows = rows.filter((i) => i.watched)
     if (sort.startsWith('alpha'))
       rows.sort((a, b) => a.title.localeCompare(b.title, 'ru') * (sort.includes('desc') ? -1 : 1))

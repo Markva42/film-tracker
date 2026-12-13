@@ -52,6 +52,7 @@ function normalize(data) {
           id: itemId,
           title: i.title.trim() || 'Без названия',
           watched: !!i.watched,
+          needsRating: !!i.watched && (i.needsRating ?? !Number(i.rating)),
           isSeries: !!i.isSeries,
           season: limit(i.season, 9999) || '',
           episode: limit(i.episode, 99999) || '',

@@ -137,7 +137,12 @@ function Details({ i, patch, remove, say, copy }) {
           max={max}
           className={k + '-input'}
           value={i[k]}
-          onChange={(e) => patch({ [k]: e.target.value === '' ? '' : limit(e.target.value, max) })}
+          onChange={(e) =>
+            patch({
+              [k]: e.target.value === '' ? '' : limit(e.target.value, max),
+              ...(k === 'rating' ? { needsRating: !Number(e.target.value) } : {}),
+            })
+          }
           onBlur={() => {
             if (i[k] === '') patch({ [k]: 0 })
           }}
@@ -232,6 +237,58 @@ function Details({ i, patch, remove, say, copy }) {
     </div>
   )
 }
+function Stars({ i, patch, say }) {
+  const [choice, choose] = useState(0)
+  const [hover, preview] = useState(0)
+  const value = hover || choice
+  return (
+    <div className="star-picker">
+      <div className="rating-caption">
+        <span>Ваша оценка</span>
+        <strong>{value || '—'} / 10</strong>
+      </div>
+      <div
+        className="star-line"
+        role="group"
+        aria-label={'Оценить ' + i.title}
+        onMouseLeave={() => preview(0)}
+      >
+        {Array.from({ length: 10 }, (_, idx) => {
+          const n = idx + 1
+          return (
+            <button
+              type="button"
+              key={n}
+              aria-label={n + ' из 10'}
+              aria-pressed={n === choice}
+              className={n <= value ? 'gold' : ''}
+              onMouseEnter={() => preview(n)}
+              onClick={() => {
+                choose(n)
+                preview(0)
+              }}
+            >
+              ★
+            </button>
+          )
+        })}
+      </div>
+      <div className="rating-actions">
+        <button onClick={() => patch({ needsRating: false })}>Позже</button>
+        <button
+          className="rate-confirm"
+          disabled={!choice}
+          onClick={() => {
+            patch({ rating: choice, needsRating: false })
+            say('Оценка сохранена · ' + choice + ' / 10', '⭐')
+          }}
+        >
+          Подтвердить
+        </button>
+      </div>
+    </div>
+  )
+}
 export function Card({ i, q, selected, patch, remove, say, mark }) {
   const [broken, fail] = useState('')
   async function copy(value, label) {
@@ -308,10 +365,18 @@ export function Card({ i, q, selected, patch, remove, say, mark }) {
             >
               <Highlight title={i.title} q={q} />
             </span>
-            {i.watched && i.rating > 0 && (
-              <div key={i.rating} className="inline-rating show">
-                ⭐ {i.rating}
-              </div>
+            {i.watched && !i.needsRating && (
+              <button
+                type="button"
+                title="Изменить оценку"
+                className="inline-rating show edit-score"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  patch({ needsRating: true })
+                }}
+              >
+                {i.rating > 0 ? '⭐ ' + i.rating : '☆ Оценить'}
+              </button>
             )}
           </div>
         </div>
@@ -332,6 +397,7 @@ export function Card({ i, q, selected, patch, remove, say, mark }) {
           ▼
         </button>
       </div>
+      {i.watched && i.needsRating && <Stars {...{ i, patch, say }} />}
       {i.settingsOpen && <Details {...{ i, patch, remove, say, copy }} />}
     </div>
   )
