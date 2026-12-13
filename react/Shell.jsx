@@ -55,11 +55,19 @@ export function Modal({ box, close }) {
     </div>
   )
 }
-export function Sidebar({ side, toggle, view, go, tools }) {
+export function Sidebar({ side, toggle, view, go, tools, gear, children }) {
   return (
     <>
       <div className={'sidebar-overlay' + (side ? ' show' : '')} onClick={toggle} />
-      <div className={'sidebar' + (side ? ' show' : '')} inert={side ? undefined : ''}>
+      <div className={'sidebar' + (side ? ' show' : '') + (children ? ' preferences' : '')} inert={side ? undefined : ''}>
+        {children ? <>
+          <div className="sidebar-header">
+            <button className="data-btn back-menu" aria-label="Назад в меню" onClick={()=>gear(false)}>←</button>
+            <div className="sidebar-title">Настройки и данные</div>
+            <button className="data-btn" aria-label="Закрыть" onClick={toggle}>✕</button>
+          </div>
+          {children}
+        </> : <>
         <div className="sidebar-header">
           <img
             className="sidebar-logo"
@@ -88,7 +96,9 @@ export function Sidebar({ side, toggle, view, go, tools }) {
               {['📊', '🔔', '🔄'][n]} {name}
             </button>
           ))}
+          <button className="sidebar-item settings-link" onClick={()=>gear(true)}>⚙️ Настройки</button>
         </div>
+        </>}
       </div>
       <button className="burger-btn" aria-label="Меню" onClick={toggle}>
         ☰

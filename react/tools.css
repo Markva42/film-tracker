@@ -113,3 +113,19 @@
 .library-tool button:disabled {
   opacity: 0.5;
 }
+.search-toggle-btn {right:20px}
+.sidebar{height:100dvh;transition:left .3s ease,width .25s ease;overscroll-behavior:contain}
+.sidebar:not(.show){left:-420px}
+.sidebar .settings-link{background:transparent;border:0;text-align:left;font-family:inherit}
+.sidebar .settings-link:hover{background:#ffffff18}
+.sidebar.preferences{width:min(390px,100vw);max-width:none;box-sizing:border-box;overflow:hidden}
+.preferences .sidebar-header{padding:14px;gap:10px}
+.preferences .sidebar-title{flex:1;font-size:16px}
+.preferences .global-modal{position:static;width:100%;max-height:none;min-height:0;box-sizing:border-box;flex:1;background:none;box-shadow:none;border:none;backdrop-filter:none;overscroll-behavior:contain;padding:16px;animation:slideDown .2s ease}
+.preferences .save-btn{position:sticky;bottom:0;box-shadow:0 5px 15px #0006}
+.preferences .settings-group{min-width:0}
+.preferences .cat-settings-name{min-width:0}
+#toast-container{z-index:10001}
+#inputModal,#confirmModal{z-index:10002}
+@media(max-width:768px){.search-toggle-btn{right:10px}}
+@media(max-width:360px){.preferences .global-modal{padding:10px}.preferences .sidebar-header{padding:10px;gap:6px}}

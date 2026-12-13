@@ -155,6 +155,7 @@ function App() {
     }
     paint(appearance(next))
     gear(false)
+    sidebar(false)
     reload((n) => n + 1)
   }
   function go(n) {
@@ -485,6 +486,7 @@ function App() {
         )}
       </div>
       <Sidebar
+        gear={gear}
         tools={(name) => {
           sidebar(false)
           openTool(name)
@@ -494,7 +496,19 @@ function App() {
           sidebar(!side)
           gear(false)
         }}
-      />
+      >
+        {settings && (
+          <Settings
+            auto={auto}
+            changeAuto={(enabled) => {
+              autoSet(enabled)
+              localStorage.posterAuto = enabled ? 'on' : 'off'
+            }}
+            {...{ data, apply, restore, rename, edit, move, drop, bulk, posters, busy }}
+            theme={t}
+          />
+        )}
+      </Sidebar>
       <LibraryTools {...{ tool, openTool, data, set, say, retry }} />
       <Search
         {...{ panel, toggle, addMode, online, value, jump, index, batch }}
@@ -509,9 +523,6 @@ function App() {
         count={matches.length}
         add={() => add([value])}
       />
-      <button className="floating-btn global-settings-btn" onClick={() => gear(!settings)}>
-        ⚙️
-      </button>
       <div className={'page-content' + (panel ? ' search-open' : '')} id="pageContent">
         {!view ? (
           <>
@@ -610,17 +621,6 @@ function App() {
           )}
         </div>
       </div>
-      {settings && (
-        <Settings
-          auto={auto}
-          changeAuto={(enabled) => {
-            autoSet(enabled)
-            localStorage.posterAuto = enabled ? 'on' : 'off'
-          }}
-          {...{ data, apply, restore, rename, edit, move, drop, bulk, posters, busy }}
-          theme={t}
-        />
-      )}
       {box && <Modal box={box} close={() => ask(null)} />}
     </>
   )

@@ -59,7 +59,6 @@ export function Settings({
   }
   return (
     <div className="global-modal show" id="globalSettingsModal">
-      <h3>Настройки и Данные</h3>
       <div className="settings-group">
         <label className="settings-label">Данные (Сохранение)</label>
         <div className="data-actions-grid">
