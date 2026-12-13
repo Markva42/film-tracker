@@ -27,6 +27,9 @@ import { Card, Highlight } from './Cards'
 import { Categories, Progress, Search, Sidebar, Modal } from './Shell'
 import { Settings } from './Settings'
 import './fixes.css'
+import { today, hasKey } from './tracker'
+import { LibraryTools } from './LibraryTools'
+import './tools.css'
 
 function appearance(t) {
   const safe = { ...defaults }
@@ -53,6 +56,14 @@ function applyTheme(t) {
   document.body.style.backgroundImage = image ? 'url(' + JSON.stringify(t.image) + ')' : 'none'
 }
 function App() {
+  const [tool, openTool] = useState('')
+  const [auto, autoSet] = useState(() => {
+    try {
+      return localStorage.posterAuto !== 'off'
+    } catch {
+      return false
+    }
+  })
   const [data, set] = useState(load),
     [t, paint] = useState(() => appearance(theme()))
   const [view, setView] = useState(0),
@@ -85,7 +96,16 @@ function App() {
   }
   function patch(i, p, title) {
     modify(i.owner, (a) =>
-      a.map((x) => (x.id === i.id && (!title || x.title === title) ? { ...x, ...p } : x)),
+      a.map((x) =>
+        x.id === i.id && (!title || x.title === title)
+          ? {
+              ...x,
+              ...p,
+              ...(p.title && p.title !== x.title ? { tvId: 0 } : {}),
+              ...(title && x.rating ? { rating: x.rating } : {}),
+            }
+          : x,
+      ),
     )
   }
   React.useLayoutEffect(() => applyTheme(t), [t])
@@ -234,9 +254,19 @@ function App() {
   useEffect(() => setRecent([]), [view, cat.id, data.sortMode, data.hideWatched])
   function mark(i) {
     if (!i.watched) setRecent((ids) => [...ids, i.id])
-    patch(i, { watched: !i.watched, watching: false, needsRating: !i.watched })
+    patch(i, {
+      watched: !i.watched,
+      watchedAt: i.watched ? '' : today(),
+      watching: false,
+      needsRating: !i.watched,
+    })
     say(i.watched ? 'Отметка снята' : 'Просмотрено', '✅', () =>
-      patch(i, { watched: i.watched, watching: i.watching, needsRating: i.needsRating }),
+      patch(i, {
+        watched: i.watched,
+        watchedAt: i.watchedAt,
+        watching: i.watching,
+        needsRating: i.needsRating,
+      }),
     )
   }
   function add(titles, extra = {}) {
@@ -262,9 +292,33 @@ function App() {
       }))
     if (!entries.length) return
     modify(cat.id, (a) => a.concat(entries))
+    if (auto && hasKey()) fetchNewPosters(entries, cat.id)
     if (data.sortMode.endsWith('-watched') && !view) change({ sortMode: 'default' })
     if (!online) write('')
     say('Добавлено в «' + cat.name + '»: ' + entries.length, '➕')
+  }
+  async function fetchNewPosters(entries, owner) {
+    let misses = 0
+    for (const i of entries) {
+      if (i.imageUrl) continue
+      try {
+        const result = await lookup(i)
+        modify(owner, (a) =>
+          a.map((x) =>
+            x.id === i.id && !x.imageUrl && x.title === i.title && x.isSeries === i.isSeries
+              ? { ...x, ...result, rating: x.rating || result.rating }
+              : x,
+          ),
+        )
+      } catch (e) {
+        if (e.message !== 'Постер не найден') {
+          say(e.message, '⚠️')
+          return
+        }
+        misses++
+      }
+    }
+    if (misses) say('Без постеров: ' + misses + '. Можно добавить вручную.', '🖼️')
   }
   const single = () => ask({ title: 'Добавить', ok: (title) => add([title]) })
   const batch = () =>
@@ -372,6 +426,7 @@ function App() {
       if (!e.target.closest('.filter-wrapper')) menu(false)
     }
     function key(e) {
+      if (tool) return
       if (e.key === 'Escape') {
         if (box) ask(null)
         else if (settings) gear(false)
@@ -403,7 +458,7 @@ function App() {
       document.removeEventListener('keydown', key)
       document.removeEventListener('click', outside)
     }
-  }, [box, settings, side, filter, panel, online])
+  }, [box, settings, side, filter, panel, online, tool])
   return (
     <>
       <div id="toast-container" role="status">
@@ -430,12 +485,17 @@ function App() {
         )}
       </div>
       <Sidebar
+        tools={(name) => {
+          sidebar(false)
+          openTool(name)
+        }}
         {...{ view, go, side }}
         toggle={() => {
           sidebar(!side)
           gear(false)
         }}
       />
+      <LibraryTools {...{ tool, openTool, data, set, say, retry }} />
       <Search
         {...{ panel, toggle, addMode, online, value, jump, index, batch }}
         input={(s) => {
@@ -552,6 +612,11 @@ function App() {
       </div>
       {settings && (
         <Settings
+          auto={auto}
+          changeAuto={(enabled) => {
+            autoSet(enabled)
+            localStorage.posterAuto = enabled ? 'on' : 'off'
+          }}
           {...{ data, apply, restore, rename, edit, move, drop, bulk, posters, busy }}
           theme={t}
         />

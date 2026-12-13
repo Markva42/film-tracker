@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import { hexToRgb, rgbToHex, uiColorPresets, backup } from './tracker'
 
 export function Settings({
+  auto,
+  changeAuto,
   data,
   theme,
   apply,
@@ -194,6 +196,10 @@ export function Settings({
       </div>
       <details>
         <summary>TMDB</summary>
+        <label className="toggle-switch-row">
+          <span>Автопоиск постеров при добавлении</span>
+          <input type="checkbox" checked={auto} onChange={(e) => changeAuto(e.target.checked)} />
+        </label>
         <div className="tmdb-key-row">
           <input
             type="password"

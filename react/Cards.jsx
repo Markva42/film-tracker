@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { tmdb, lookup, url, limit } from './tracker'
+import { tmdb, lookup, url, limit, today, hasKey } from './tracker'
 
 export function Highlight({ title, q }) {
   if (!q) return title
@@ -65,6 +65,7 @@ function Episodes({ i, patch, say }) {
       info.seasons = info.seasons.filter((s) => s.season_number > 0)
       if (!info.seasons.length) throw Error('Нет доступных сезонов')
       setTv(info)
+      patch({ tvId: r.id })
       say('Сезоны загружены')
     } catch (e) {
       say(e.message)
@@ -165,8 +166,35 @@ function Details({ i, patch, remove, say, copy }) {
         cls="watching-input"
         label="Смотрю сейчас"
         value={!!i.watching && !i.watched}
-        change={(watching) => patch({ watching, ...(watching ? { watched: false } : {}) })}
+        change={(watching) =>
+          patch({ watching, ...(watching ? { watched: false, watchedAt: '' } : {}) })
+        }
       />
+      {i.watched && (
+        <label className="toggle-switch-row">
+          Дата просмотра
+          <input
+            className="view-date"
+            type="date"
+            max={today()}
+            value={i.watchedAt || ''}
+            onChange={(e) => {
+              if (e.target.value <= today()) patch({ watchedAt: e.target.value })
+            }}
+          />
+        </label>
+      )}
+      {i.isSeries && (
+        <Toggle
+          cls="episode-alert"
+          label="Уведомлять о сериях"
+          value={!!i.notify}
+          change={(notify) => {
+            patch({ notify })
+            if (notify && !hasKey()) say('Для уведомлений укажите ключ TMDB в настройках', '🔔')
+          }}
+        />
+      )}
       <div className="input-group full-width">
         <label>Название</label>
         <input
@@ -361,10 +389,12 @@ export function Card({ i, q, selected, patch, remove, say, mark }) {
               >
                 {i.rating > 0 ? '⭐ ' + i.rating : '☆ Оценить'}
               </button>
-            ) : i.rating > 0 && (
-              <div key={i.rating} className="rating-badge show">
-                ⭐ {i.rating}
-              </div>
+            ) : (
+              i.rating > 0 && (
+                <div key={i.rating} className="rating-badge show">
+                  ⭐ {i.rating}
+                </div>
+              )
             )}
           </div>
           <div className="title-container">

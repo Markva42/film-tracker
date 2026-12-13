@@ -55,7 +55,7 @@ export function Modal({ box, close }) {
     </div>
   )
 }
-export function Sidebar({ side, toggle, view, go }) {
+export function Sidebar({ side, toggle, view, go, tools }) {
   return (
     <>
       <div className={'sidebar-overlay' + (side ? ' show' : '')} onClick={toggle} />
@@ -82,6 +82,11 @@ export function Sidebar({ side, toggle, view, go }) {
             >
               {['📁', '👀', '🔥', '✨'][n]} {v}
             </div>
+          ))}
+          {['История и статистика', 'Новые серии', 'Синхронизация'].map((name, n) => (
+            <button key={name} className="sidebar-item tool-link" onClick={() => tools(name)}>
+              {['📊', '🔔', '🔄'][n]} {name}
+            </button>
           ))}
         </div>
       </div>

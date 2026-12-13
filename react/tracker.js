@@ -1,5 +1,19 @@
 import { initial } from './initial'
 const TMDB_KEY = ''
+export const hasKey = () => {
+  try {
+    return Boolean(localStorage.tmdbKey || (TMDB_KEY && !TMDB_KEY.startsWith('TMDB_')))
+  } catch {
+    return false
+  }
+}
+export function today(d = new Date()) {
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, '0'),
+    String(d.getDate()).padStart(2, '0'),
+  ].join('-')
+}
 const modes = {
   default: 'По умолчанию',
   alpha: 'А-Я (все)',
@@ -52,6 +66,9 @@ function normalize(data) {
           id: itemId,
           title: i.title.trim() || 'Без названия',
           watched: !!i.watched,
+          watchedAt: i.watched && /^\d{4}-\d{2}-\d{2}$/.test(i.watchedAt) ? i.watchedAt : '',
+          notify: !!i.notify,
+          tvId: limit(i.tvId, 99999999),
           needsRating: !!i.watched && (i.needsRating ?? !Number(i.rating)),
           isSeries: !!i.isSeries,
           season: limit(i.season, 9999) || '',
@@ -126,9 +143,13 @@ async function lookup(i) {
   const results = (
     await tmdb('search/' + (i.isSeries ? 'tv' : 'multi'), i.title.replace(/\s*\(.*$/, '').trim())
   ).results
-  const r = results.find((x) => x.media_type !== 'person' && x.poster_path)
+  const r = results.find((x) => (i.isSeries || x.media_type === 'movie') && x.poster_path)
   if (!r) throw Error('Постер не найден')
-  return { ...poster(r), rating: i.rating || poster(r).rating }
+  return {
+    ...poster(r),
+    rating: i.rating || poster(r).rating,
+    ...(i.isSeries ? { tvId: r.id } : {}),
+  }
 }
 
 function hexToRgb(hex) {
