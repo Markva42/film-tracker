@@ -348,7 +348,20 @@ export function Card({ i, q, selected, patch, remove, say, mark }) {
                 S{i.season || 1} E{i.episode || 1}
               </div>
             )}
-            {i.rating > 0 && (
+            {i.watched && !i.needsRating ? (
+              <button
+                type="button"
+                title="Изменить оценку"
+                className="rating-badge show top-score"
+                style={{ cursor: 'pointer', fontFamily: 'inherit' }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  patch({ needsRating: true })
+                }}
+              >
+                {i.rating > 0 ? '⭐ ' + i.rating : '☆ Оценить'}
+              </button>
+            ) : i.rating > 0 && (
               <div key={i.rating} className="rating-badge show">
                 ⭐ {i.rating}
               </div>
@@ -365,19 +378,6 @@ export function Card({ i, q, selected, patch, remove, say, mark }) {
             >
               <Highlight title={i.title} q={q} />
             </span>
-            {i.watched && !i.needsRating && (
-              <button
-                type="button"
-                title="Изменить оценку"
-                className="inline-rating show edit-score"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  patch({ needsRating: true })
-                }}
-              >
-                {i.rating > 0 ? '⭐ ' + i.rating : '☆ Оценить'}
-              </button>
-            )}
           </div>
         </div>
         <button
